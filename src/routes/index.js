@@ -1,0 +1,13 @@
+import { Router } from 'express';
+import categories from './categories.js';
+import packages from './packages.js';
+import manage from './manage.js';
+import users from './users.js';
+import bookings from './bookings.js';
+const r = Router();
+r.use('/categories', categories);
+r.use('/packages', packages);
+r.use('/manage/packages', manage);
+r.use('/bookings', bookings);
+r.use('/', users);
+export default r;
