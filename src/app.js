@@ -2,6 +2,7 @@ import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
 import categories from './routes/categories.js';
+import packages from './routes/packages.js';
 
 const app = express();
 app.use(cors({ origin: process.env.CLIENT_URL }));
@@ -9,6 +10,7 @@ app.use(express.json({ limit: '200kb' }));
 
 app.get('/', (req, res) => res.json({ name: 'CaterPro API', status: 'ok' }));
 app.use('/api/categories', categories);
+app.use('/api/packages', packages);
 
 app.use((req, res) => res.status(404).json({ message: 'Route not found' }));
 app.use((err, req, res, next) => {
@@ -20,3 +22,4 @@ app.use((err, req, res, next) => {
 
 if (!process.env.VERCEL) app.listen(process.env.PORT || 5000);
 export default app;
+
