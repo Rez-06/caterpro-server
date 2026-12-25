@@ -1,0 +1,20 @@
+import { Router } from 'express';
+import { packages, fail } from '../db.js';
+import { auth } from '../auth.js';
+const r = Router();
+r.post('/chat', auth(), async (req, res) => {
+  const list = Array.isArray(req.body?.messages) ? req.body.messages : [];
+  const history = list.slice(-8).map(m => ({ role: m?.role === 'assistant' ? 'model' : 'user', parts: [{ text: String(m?.content).slice(0, 1000) }] }));
+  while (history[0]?.role === 'model') history.shift();
+  if (!history.length) fail(400, 'Message required');
+  const data = await packages.find({ available: true, deleted: { $ne: true } },
+    { projection: { name: 1, price: 1, minGuests: 1, description: 1, 'menu.name': 1 } }).limit(50).toArray();
+  const system = `You are CaterPro Assistant. Recommend only from this data and never invent prices or availability: ${JSON.stringify(data)}. Total = price per person x guests (BDT). Booking steps: request, manager accepts, event is completed, then full payment online.`;
+  const reply = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${process.env.GEMINI_MODEL}:generateContent`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': process.env.GEMINI_API_KEY },
+    body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents: history })
+  }).then(x => x.json()).then(j => j.candidates?.[0]?.content?.parts?.[0]?.text).catch(() => null);
+  if (!reply) fail(502, 'Assistant is unavailable, try again');
+  res.json({ reply });
+});
+export default r;

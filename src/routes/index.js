@@ -7,7 +7,9 @@ import bookings from './bookings.js';
 import reviews from './reviews.js';
 import payments from './payments.js';
 import reports from './reports.js';
+import ai from './ai.js';
 const r = Router();
+r.use('/ai', ai);
 r.use('/', reports);
 r.use('/payments', payments);
 r.use('/reviews', reviews);
@@ -17,6 +19,7 @@ r.use('/manage/packages', manage);
 r.use('/bookings', bookings);
 r.use('/', users);
 export default r;
+
 
 
 
