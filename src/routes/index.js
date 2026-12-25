@@ -6,7 +6,9 @@ import users from './users.js';
 import bookings from './bookings.js';
 import reviews from './reviews.js';
 import payments from './payments.js';
+import reports from './reports.js';
 const r = Router();
+r.use('/', reports);
 r.use('/payments', payments);
 r.use('/reviews', reviews);
 r.use('/categories', categories);
@@ -15,5 +17,6 @@ r.use('/manage/packages', manage);
 r.use('/bookings', bookings);
 r.use('/', users);
 export default r;
+
 
 
