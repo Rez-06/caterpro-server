@@ -7,7 +7,7 @@ r.post('/chat', auth(), async (req, res) => {
   const history = list.slice(-8).map(m => ({ role: m?.role === 'assistant' ? 'model' : 'user', parts: [{ text: String(m?.content).slice(0, 1000) }] }));
   while (history[0]?.role === 'model') history.shift();
   if (!history.length) fail(400, 'Message required');
-  const data = await packages.find({ available: true, deleted: { $ne: true } },
+  const data = await packages.find({ available: true, suspended: { $ne: true }, deleted: { $ne: true } },
     { projection: { name: 1, price: 1, minGuests: 1, description: 1, 'menu.name': 1 } }).limit(50).toArray();
   const system = `You are CaterPro Assistant. Recommend only from this data and never invent prices or availability: ${JSON.stringify(data)}. Total = price per person x guests (BDT). Booking steps: request, manager accepts, event is completed, then full payment online.`;
   const reply = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${process.env.GEMINI_MODEL}:generateContent`, {
@@ -18,3 +18,4 @@ r.post('/chat', auth(), async (req, res) => {
   res.json({ reply });
 });
 export default r;
+

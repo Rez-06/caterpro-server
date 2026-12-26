@@ -6,7 +6,7 @@ const r = Router();
 export const scope = u => u.role === 'admin' ? {} : u.role === 'manager' ? { managerId: u.id } : { customerId: u.id };
 r.post('/', auth('customer'), async (req, res) => {
   const d = schemas.booking.parse(req.body);
-  const p = await packages.findOne({ _id: oid(d.packageId), available: true, deleted: { $ne: true } }) || fail(404, 'Package unavailable');
+  const p = await packages.findOne({ _id: oid(d.packageId), available: true, suspended: { $ne: true }, deleted: { $ne: true } }) || fail(404, 'Package unavailable');
   if (d.guests < p.minGuests) fail(400, `Minimum ${p.minGuests} guests`);
   const x = await bookings.insertOne({ ...d, customerId: req.user.id, customerName: req.user.name, managerId: p.managerId,
     package: { name: p.name, price: p.price, image: p.image, menu: p.menu }, total: p.price * d.guests,
@@ -29,3 +29,4 @@ r.patch('/:id/status', auth(), async (req, res) => {
   res.json({ status });
 });
 export default r;
+

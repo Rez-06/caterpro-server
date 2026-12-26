@@ -24,6 +24,8 @@ r.patch('/users/:id', auth('admin'), async (req, res) => {
   if (['admin', 'manager', 'customer'].includes(role)) set.role = role;
   if (typeof active === 'boolean') set.active = active;
   if (!Object.keys(set).length) fail(400, 'Nothing to update');
+  if ('active' in set) await packages.updateMany({ managerId: req.params.id }, { $set: { suspended: !set.active } });
   res.json(await users.updateOne({ _id: oid(req.params.id) }, { $set: set }));
 });
 export default r;
+
