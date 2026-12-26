@@ -13,9 +13,10 @@ r.post('/chat', auth(), async (req, res) => {
   const reply = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${process.env.GEMINI_MODEL}:generateContent`, {
     method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': process.env.GEMINI_API_KEY },
     body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents: history })
-  }).then(x => x.json()).then(j => j.candidates?.[0]?.content?.parts?.[0]?.text).catch(() => null);
+  }).then(async x => { const j = await x.json(); if (!x.ok) console.error('Gemini', x.status, j.error?.message); return j.candidates?.[0]?.content?.parts?.[0]?.text; }).catch(e => console.error('Gemini', e.message));
   if (!reply) fail(502, 'Assistant is unavailable, try again');
   res.json({ reply });
 });
 export default r;
+
 
