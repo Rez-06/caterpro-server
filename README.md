@@ -11,3 +11,7 @@ express, cors, dotenv, mongodb, jose, zod, stripe
 
 ## Run locally
 Copy .env.example to .env, run npm install, then npm run dev.
+
+## Live links
+- API: https://caterpro-server-nine.vercel.app
+- Site: https://caterpro-client-vah1.vercel.app
