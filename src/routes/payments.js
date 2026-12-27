@@ -26,7 +26,7 @@ r.post('/verify', auth('customer'), async (req, res) => {
   res.json({ paid: await settle(await stripe.checkout.sessions.retrieve(t.sessionId)) });
 });
 r.post('/:bookingId/checkout', auth('customer'), async (req, res) => {
-  const b = await bookings.findOne({ _id: oid(req.params.bookingId), customerId: req.user.id, status: 'Completed', paymentStatus: { $ne: 'Paid' } })
+  const b = await bookings.findOne({ _id: oid(req.params.bookingId), customerId: req.user.id, status: 'Completed', paymentStatus: 'Pending' })
     || fail(403, 'Payment not available');
   const bookingId = String(b._id);
   const open = await transactions.findOne({ bookingId, status: 'Pending' });
@@ -48,4 +48,15 @@ r.post('/:bookingId/checkout', auth('customer'), async (req, res) => {
     res.json({ url: x.url });
   } catch (e) { await transactions.deleteOne({ _id: insertedId }); throw e; }
 });
+r.post('/:id/refund', auth('admin'), async (req, res) => {
+  const t = await transactions.findOne({ _id: oid(req.params.id), status: 'Paid' }) || fail(404, 'Paid transaction not found');
+  const session = await stripe.checkout.sessions.retrieve(t.sessionId);
+  await stripe.refunds.create({ payment_intent: session.payment_intent });
+  await transactions.updateOne({ _id: t._id }, { $set: { status: 'Refunded' } });
+  await bookings.updateOne({ _id: oid(t.bookingId) }, { $set: { paymentStatus: 'Refunded' } });
+  await notify(t.customerId, 'Your payment was refunded');
+  res.json({ ok: true });
+});
 export default r;
+
+

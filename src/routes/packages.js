@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { packages, users, oid, fail, safe } from '../db.js';
+import { packages, users, oid, fail, safe, categories } from '../db.js';
 const r = Router();
 r.get('/', async (req, res) => {
   const { search, category, min, max, sort } = req.query;
@@ -17,7 +17,9 @@ r.get('/', async (req, res) => {
 r.get('/:id', async (req, res) => {
   const p = await packages.findOne({ _id: oid(req.params.id), deleted: { $ne: true }, available: true, suspended: { $ne: true } }) || fail(404, 'Package not found');
   const m = await users.findOne({ _id: oid(p.managerId) });
-  res.json({ ...p, manager: { name: m?.businessName || m?.name, phone: m?.phone, address: m?.address } });
+  const c = await categories.findOne({ _id: oid(p.categoryId) }); res.json({ ...p, categoryName: c?.name, manager: { name: m?.businessName || m?.name, phone: m?.phone, address: m?.address } });
 });
 export default r;
+
+
 
